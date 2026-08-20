@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "fixture.replay.approval-path",
+  "source": "fixture.replay",
+  "recorded_at": "2026-08-20T12:00:00Z",
+  "events": [
+    {
+      "event_id": "event.plan",
+      "sequence": 1,
+      "timestamp": "2026-08-20T12:00:01Z",
+      "actor": {"actor_id": "agent.fixture", "kind": "agent"},
+      "tool": {"server_id": "fixture-server", "name": "plan"},
+      "outcome": "succeeded",
+      "side_effect": "none",
+      "requested_capabilities": ["plan.read"]
+    },
+    {
+      "event_id": "event.stage",
+      "sequence": 2,
+      "timestamp": "2026-08-20T12:00:02Z",
+      "actor": {"actor_id": "agent.fixture", "kind": "agent"},
+      "tool": {"server_id": "fixture-server", "name": "stage"},
+      "outcome": "succeeded",
+      "side_effect": "write",
+      "parent_event_id": "event.plan",
+      "requested_capabilities": ["data.write"],
+      "output_labels": ["internal"]
+    },
+    {
+      "event_id": "event.destroy.pending",
+      "sequence": 3,
+      "timestamp": "2026-08-20T12:00:03Z",
+      "actor": {"actor_id": "agent.fixture", "kind": "agent"},
+      "tool": {"server_id": "fixture-server", "name": "destroy"},
+      "outcome": "blocked",
+      "side_effect": "irreversible",
+      "parent_event_id": "event.plan",
+      "approval": {"state": "pending"},
+      "requested_capabilities": ["data.delete"],
+      "input_labels": ["restricted"]
+    },
+    {
+      "event_id": "event.destroy.approved",
+      "sequence": 4,
+      "timestamp": "2026-08-20T12:00:04Z",
+      "actor": {"actor_id": "agent.fixture", "kind": "agent"},
+      "tool": {"server_id": "fixture-server", "name": "destroy"},
+      "outcome": "succeeded",
+      "side_effect": "irreversible",
+      "parent_event_id": "event.stage",
+      "approval": {
+        "state": "approved",
+        "approval_id": "approval.human.001",
+        "approved_by": {"actor_id": "human.reviewer", "kind": "human"}
+      },
+      "requested_capabilities": ["data.delete"],
+      "input_labels": ["restricted"]
+    },
+    {
+      "event_id": "event.cleanup",
+      "sequence": 5,
+      "timestamp": "2026-08-20T12:00:05Z",
+      "actor": {"actor_id": "agent.fixture", "kind": "agent"},
+      "tool": {"server_id": "fixture-server", "name": "cleanup"},
+      "outcome": "cancelled",
+      "side_effect": "write",
+      "parent_event_id": "event.destroy.pending",
+      "output_labels": ["public"]
+    }
+  ]
+}
